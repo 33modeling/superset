@@ -222,6 +222,46 @@ test('should render a SliceHeader', () => {
   expect(container.querySelector('.slice_description')).not.toBeInTheDocument();
 });
 
+test.each([
+  { description: undefined, name: null },
+  { description: '', name: null },
+  { description: '   ', name: null },
+  {
+    description: '  Monthly sales by region  ',
+    name: 'Monthly sales by region',
+  },
+])(
+  'exposes a named chart group only for a nonblank description ($description)',
+  ({ description, name }) => {
+    const { container, queryByRole } = setup(
+      {},
+      {
+        sliceEntities: {
+          ...defaultState.sliceEntities,
+          slices: {
+            ...defaultState.sliceEntities.slices,
+            [queryId]: {
+              ...defaultState.sliceEntities.slices[queryId],
+              description,
+            },
+          },
+        },
+      },
+    );
+    const wrapper = container.querySelector('.dashboard-chart');
+
+    expect(wrapper).toBeInTheDocument();
+    expect(wrapper?.getAttribute('aria-label')).toBe(name);
+    expect(wrapper?.getAttribute('role')).toBe(name ? 'group' : null);
+    expect(queryByRole('group', { name: 'Monthly sales by region' })).toBe(
+      name ? wrapper : null,
+    );
+    expect(
+      container.querySelector('.slice_description'),
+    ).not.toBeInTheDocument();
+  },
+);
+
 test('shows the localized name when the panel is not overridden', () => {
   const { getByText } = setup(
     { sliceName: sliceEntities.slices[queryId].slice_name },
